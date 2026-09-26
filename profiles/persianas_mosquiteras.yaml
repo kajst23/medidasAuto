@@ -1,0 +1,37 @@
+# Example profile for a workshop specialized in roller shutters and
+# mosquito screens; toldos are out of scope for them so their required
+# fields are kept minimal (no false warnings about fields they don't need).
+nombre: "Persianas y mosquiteras ejemplo"
+idioma_ui: es
+unidad_salida: mm
+requeridos:
+  TOLDO: [ancho]
+  PERSIANA: [ancho, alto, color_tejido, accionamiento, lado_mando]
+  ESTOR: [ancho, alto, color_tejido, lado_mando]
+  MOSQUITERA: [ancho, alto, color_estructura, subtipo]
+  OTRO: []
+opcionales_ignorar: []
+medidas_por_defecto: hueco
+convencion_lado: desde_dentro
+rangos:
+  TOLDO: { ancho: [1000, 12000], salida: [500, 4500] }
+  PERSIANA: { ancho: [300, 3000], alto: [300, 3000] }
+  ESTOR: { ancho: [300, 3000], alto: [300, 3500] }
+  MOSQUITERA: { ancho: [200, 3000], alto: [200, 3000] }
+columnas_excel:
+  - "Pedido"
+  - "Línea"
+  - "Producto"
+  - "Tipo"
+  - "Subtipo"
+  - "Cant."
+  - "Ancho (mm)"
+  - "Alto (mm)"
+  - "Tejido/Color"
+  - "Estructura/Color"
+  - "Accionamiento"
+  - "Lado"
+  - "Instalación"
+  - "Extras"
+  - "Observaciones"
+  - "Avisos"

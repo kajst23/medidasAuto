@@ -1,0 +1,33 @@
+# Example profile for a workshop specialized in awnings (toldos), where
+# other product types are rare and their required fields are kept minimal.
+nombre: "Toldos ejemplo"
+idioma_ui: es
+unidad_salida: mm
+requeridos:
+  TOLDO: [ancho, salida, color_tejido, color_estructura, accionamiento, lado_mando]
+  PERSIANA: [ancho, alto]
+  ESTOR: [ancho, alto]
+  MOSQUITERA: [ancho, alto]
+  OTRO: []
+opcionales_ignorar: []
+medidas_por_defecto: hueco
+convencion_lado: desde_dentro
+rangos:
+  TOLDO: { ancho: [1000, 12000], salida: [500, 4500] }
+  PERSIANA: { ancho: [300, 3000], alto: [300, 3000] }
+  ESTOR: { ancho: [300, 3000], alto: [300, 3500] }
+  MOSQUITERA: { ancho: [200, 3000], alto: [200, 3000] }
+columnas_excel:
+  - "Pedido"
+  - "Línea"
+  - "Producto"
+  - "Tipo"
+  - "Cant."
+  - "Ancho (mm)"
+  - "Salida (mm)"
+  - "Tejido/Color"
+  - "Estructura/Color"
+  - "Accionamiento"
+  - "Lado"
+  - "Observaciones"
+  - "Avisos"

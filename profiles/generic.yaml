@@ -1,0 +1,36 @@
+# Default profile: reasonable requirements for a workshop that makes all
+# four product families. Used as the starting point for new profiles.
+nombre: "Perfil genérico"
+idioma_ui: es
+unidad_salida: mm
+requeridos:
+  TOLDO: [ancho, salida, color_tejido, color_estructura, accionamiento, lado_mando]
+  PERSIANA: [ancho, alto, color_tejido, accionamiento, lado_mando]
+  ESTOR: [ancho, alto, color_tejido, lado_mando]
+  MOSQUITERA: [ancho, alto, color_estructura, subtipo]
+  OTRO: []
+opcionales_ignorar: []
+medidas_por_defecto: hueco
+convencion_lado: desde_dentro
+rangos:
+  TOLDO: { ancho: [1000, 12000], salida: [500, 4500] }
+  PERSIANA: { ancho: [300, 3000], alto: [300, 3000] }
+  ESTOR: { ancho: [300, 3000], alto: [300, 3500] }
+  MOSQUITERA: { ancho: [200, 3000], alto: [200, 3000] }
+columnas_excel:
+  - "Pedido"
+  - "Línea"
+  - "Producto"
+  - "Tipo"
+  - "Cant."
+  - "Ancho (mm)"
+  - "Alto (mm)"
+  - "Salida (mm)"
+  - "Tejido/Color"
+  - "Estructura/Color"
+  - "Accionamiento"
+  - "Lado"
+  - "Instalación"
+  - "Extras"
+  - "Observaciones"
+  - "Avisos"
