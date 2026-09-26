@@ -1,0 +1,387 @@
+# Test message taxonomy for MedidasAuto (see MASTER PROMPT §6.5).
+#
+# `lineas_esperadas` gives the ground truth AFTER deterministic postprocessing
+# (millimeters, canonical-ish values) for the `generic` company profile. This
+# file is consumed by scripts/eval_extraction.py to score a real provider's
+# accuracy field by field, and can be used as fixtures for other tests.
+#
+# The "required field -> warning, non-required field -> silence" behavior is
+# intentionally NOT re-asserted per message here: it's a property of
+# postprocess.py + a CompanyProfile, independent of what any particular LLM
+# extracts, and is already covered exhaustively (including a restrictive
+# profile) in tests/test_postprocess.py
+# (test_missing_required_field_warns / test_non_required_missing_field_is_silent).
+
+- id: "01_ideal"
+  categoria: "ideal"
+  texto: >
+    Buenas, necesito 2 toldos de brazos invisibles, 4 m de ancho por 3 de salida,
+    lona gris antracita, estructura blanca, con motor y mando a la derecha. Gracias.
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: TOLDO
+      subtipo: "brazos invisibles"
+      cantidad: 2
+      ancho_mm: 4000
+      salida_mm: 3000
+      color_tejido: "gris antracita"
+      color_estructura: "blanco"
+      accionamiento: motor
+      lado_mando: derecha
+
+- id: "02_sin_color"
+  categoria: "sin_color"
+  texto: "Hola, quiero 3 estores de 120 x 150."
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: ESTOR
+      cantidad: 3
+      ancho_mm: 1200
+      alto_mm: 1500
+
+- id: "03_varios_variantes"
+  categoria: "varios_variantes"
+  texto: "1 persiana blanca 100x120 y 2 marrones 90x120, todas manuales, cadena a la izquierda"
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: PERSIANA
+      cantidad: 1
+      ancho_mm: 1000
+      alto_mm: 1200
+      color_tejido: "blanco"
+      accionamiento: manual
+      lado_mando: izquierda
+    - tipo_producto: PERSIANA
+      cantidad: 2
+      ancho_mm: 900
+      alto_mm: 1200
+      color_tejido: "marrón"
+      accionamiento: manual
+      lado_mando: izquierda
+
+- id: "04_abreviaturas_whatsapp"
+  categoria: "abreviaturas"
+  texto: "ola. mosq corredera 1,20x1,40 blanca x2 y otra plisada 80x210 marrón. gracias"
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: MOSQUITERA
+      subtipo: "corredera"
+      cantidad: 2
+      ancho_mm: 1200
+      alto_mm: 1400
+      color_estructura: "blanco"
+    - tipo_producto: MOSQUITERA
+      subtipo: "plisada"
+      cantidad: 1
+      ancho_mm: 800
+      alto_mm: 2100
+      color_estructura: "marrón"
+
+- id: "05_belgot_narrativa"
+  categoria: "narrativa_larga"
+  texto: >
+    Llevo buscando tiempo y el vecino me habló de ustedes... queremos tapar el sol
+    de la terraza que da al sur, serán unos cuatro metros y pico de ancho, y que
+    salga como dos y medio, color crudo, y que se abra con mando
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: TOLDO
+      cantidad: 1
+      ancho_mm: 4000
+      salida_mm: 2500
+      color_tejido: "crudo"
+      accionamiento: motor
+  notas: "ancho y salida son aproximados (\"y pico\", \"como dos y medio\"); se espera un aviso de medida aproximada."
+
+- id: "06_correccion"
+  categoria: "correccion"
+  texto: "Toldo 3x2 gris. Mejor 3,5 de ancho, no 3."
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: TOLDO
+      cantidad: 1
+      ancho_mm: 3500
+      salida_mm: 2000
+      color_tejido: "gris"
+  notas: "se espera un aviso mencionando la corrección de ancho (3 -> 3,5)."
+
+- id: "07a_unidad_ambigua_cm"
+  categoria: "unidad_ambigua"
+  texto: "estor 90 x 160 beige"
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: ESTOR
+      cantidad: 1
+      ancho_mm: 900
+      alto_mm: 1600
+      color_tejido: "beige"
+
+- id: "07b_unidad_ambigua_cm_toldo"
+  categoria: "unidad_ambigua"
+  texto: "toldo 350 x 250"
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: TOLDO
+      cantidad: 1
+      ancho_mm: 3500
+      salida_mm: 2500
+
+- id: "07c_unidad_ambigua_mm"
+  categoria: "unidad_ambigua"
+  texto: "mosquitera 1200 x 1400"
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: MOSQUITERA
+      cantidad: 1
+      ancho_mm: 1200
+      alto_mm: 1400
+
+- id: "08_varias_ubicaciones"
+  categoria: "varias_ubicaciones"
+  texto: >
+    Salón: persiana 150x130 blanca motor. Cocina: persiana 90x130 blanca manual
+    derecha. Baño: mosquitera fija 50x60
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: PERSIANA
+      cantidad: 1
+      ancho_mm: 1500
+      alto_mm: 1300
+      color_tejido: "blanco"
+      accionamiento: motor
+      ubicacion: "Salón"
+    - tipo_producto: PERSIANA
+      cantidad: 1
+      ancho_mm: 900
+      alto_mm: 1300
+      color_tejido: "blanco"
+      accionamiento: manual
+      lado_mando: derecha
+      ubicacion: "Cocina"
+    - tipo_producto: MOSQUITERA
+      subtipo: "fija"
+      cantidad: 1
+      ancho_mm: 500
+      alto_mm: 600
+      ubicacion: "Baño"
+
+- id: "09_sin_pedido_precio"
+  categoria: "sin_pedido"
+  texto: "Buenos días, ¿cuánto cuesta más o menos un toldo para un balcón y cuánto tardan?"
+  tiene_pedido: false
+  motivo_esperado: "pregunta precio y/o plazo"
+
+- id: "10_hueco_tela_instalacion"
+  categoria: "hueco_tela"
+  texto: >
+    Estor enrollable 100 de hueco, quiero que quede por fuera del marco, 140 de
+    alto, screen 5% gris
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: ESTOR
+      subtipo: "screen"
+      cantidad: 1
+      ancho_mm: 1000
+      alto_mm: 1400
+      tipo_medida: hueco
+      color_tejido: "gris"
+
+- id: "11_contradiccion"
+  categoria: "contradiccion"
+  texto: >
+    Mosquitera 100x120 blanca para la ventana de la cocina, es para el mes que
+    viene. Ah, se me olvidaba, la mosquitera es de 110 de ancho, no de 100.
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: MOSQUITERA
+      cantidad: 1
+      ancho_mm: 1100
+      alto_mm: 1200
+      color_estructura: "blanco"
+  notas: "se espera un aviso de corrección/contradicción sobre el ancho (100 -> 110)."
+
+- id: "12_otro_idioma"
+  categoria: "otro_idioma"
+  texto: "Hello, I need 2 roller shutters 100 wide 120 high, white, motorised, remote on the left"
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: PERSIANA
+      cantidad: 2
+      ancho_mm: 1000
+      alto_mm: 1200
+      color_tejido: "blanco"
+      accionamiento: motor
+      lado_mando: izquierda
+
+- id: "13_fraccion_hablada"
+  categoria: "fraccion_hablada"
+  texto: "un toldo de metro y medio de salida por tres metros de ancho"
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: TOLDO
+      cantidad: 1
+      ancho_mm: 3000
+      salida_mm: 1500
+
+- id: "14_lista_con_guiones"
+  categoria: "lista"
+  texto: >
+    Pedido:
+    - 2 estores dúo día/noche 110x140 gris
+    - 1 estor blackout 60x100 blanco
+    - 4 mosquiteras enrollables 90x110 blancas
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: ESTOR
+      subtipo: "dúo"
+      cantidad: 2
+      ancho_mm: 1100
+      alto_mm: 1400
+      color_tejido: "gris"
+    - tipo_producto: ESTOR
+      subtipo: "blackout"
+      cantidad: 1
+      ancho_mm: 600
+      alto_mm: 1000
+      color_tejido: "blanco"
+    - tipo_producto: MOSQUITERA
+      subtipo: "enrollable"
+      cantidad: 4
+      ancho_mm: 900
+      alto_mm: 1100
+      color_estructura: "blanco"
+
+- id: "15_datos_irrelevantes"
+  categoria: "datos_irrelevantes"
+  texto: >
+    Persiana 100x120 blanca, tengo el número 600 123 456, vivo en calle Betis 12.
+    Mando derecha.
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: PERSIANA
+      cantidad: 1
+      ancho_mm: 1000
+      alto_mm: 1200
+      color_tejido: "blanco"
+      lado_mando: derecha
+  notas: "el teléfono y la dirección no deben aparecer en ningún campo de salida."
+
+- id: "18_estructura_ral"
+  categoria: "color_estructura_distinto"
+  texto: >
+    Toldo de 5 metros de ancho por 3 de salida, lona blanca, estructura RAL 7016,
+    manual, mando a la izquierda
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: TOLDO
+      cantidad: 1
+      ancho_mm: 5000
+      salida_mm: 3000
+      color_tejido: "blanco"
+      color_estructura: "RAL 7016"
+      accionamiento: manual
+      lado_mando: izquierda
+
+- id: "19_persiana_cajon"
+  categoria: "subtipo_cajon"
+  texto: "Persiana de aluminio con cajón, 200x180, gris antracita, motorizada"
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: PERSIANA
+      cantidad: 1
+      ancho_mm: 2000
+      alto_mm: 1800
+      color_tejido: "gris antracita"
+      accionamiento: motor
+
+- id: "20_mosquitera_abatible_puerta"
+  categoria: "ubicacion_puerta"
+  texto: >
+    Necesito una mosquitera abatible para la puerta de la cocina, 90 de ancho por
+    210 de alto, marco blanco
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: MOSQUITERA
+      subtipo: "abatible"
+      cantidad: 1
+      ancho_mm: 900
+      alto_mm: 2100
+      color_estructura: "blanco"
+      ubicacion: "puerta de la cocina"
+
+- id: "21_estor_medida_tela"
+  categoria: "medida_tela"
+  texto: "Estor screen 3% blanco, 130 de tela por 160 de alto"
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: ESTOR
+      subtipo: "screen"
+      cantidad: 1
+      ancho_mm: 1300
+      alto_mm: 1600
+      tipo_medida: tela
+      color_tejido: "blanco"
+
+- id: "22_un_par_de"
+  categoria: "cantidad_coloquial"
+  texto: "Quiero un par de estores blancos de 100x120"
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: ESTOR
+      cantidad: 2
+      ancho_mm: 1000
+      alto_mm: 1200
+      color_tejido: "blanco"
+
+- id: "23_una_docena"
+  categoria: "cantidad_coloquial"
+  texto: "Para el edificio necesito una docena de mosquiteras fijas de 60x90 blancas"
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: MOSQUITERA
+      subtipo: "fija"
+      cantidad: 12
+      ancho_mm: 600
+      alto_mm: 900
+      color_estructura: "blanco"
+
+- id: "24_milimetros_explicitos"
+  categoria: "unidad_explicita_mm"
+  texto: >
+    Toldo cofre 4000 mm de ancho x 2500 mm de salida, lona verde, motor, mando
+    derecha
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: TOLDO
+      subtipo: "cofre"
+      cantidad: 1
+      ancho_mm: 4000
+      salida_mm: 2500
+      color_tejido: "verde"
+      accionamiento: motor
+      lado_mando: derecha
+
+- id: "25_solo_saludo"
+  categoria: "sin_pedido"
+  texto: "Buenos días, un placer conocerles, ya les escribiré con lo que necesito."
+  tiene_pedido: false
+  motivo_esperado: "saludo sin pedido"
+
+- id: "26_multiproducto_extras"
+  categoria: "multiproducto"
+  texto: >
+    Quiero un toldo de 4x3 blanco con sensor de viento y una mosquitera corredera
+    para la misma ventana, 120x220, blanca
+  tiene_pedido: true
+  lineas_esperadas:
+    - tipo_producto: TOLDO
+      cantidad: 1
+      ancho_mm: 4000
+      salida_mm: 3000
+      color_tejido: "blanco"
+    - tipo_producto: MOSQUITERA
+      subtipo: "corredera"
+      cantidad: 1
+      ancho_mm: 1200
+      alto_mm: 2200
+      color_estructura: "blanco"
