@@ -22,7 +22,6 @@ columnas_excel:
   - "Pedido"
   - "Línea"
   - "Producto"
-  - "Tipo"
   - "Subtipo"
   - "Cant."
   - "Ancho (mm)"

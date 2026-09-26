@@ -8,6 +8,8 @@ sanity checks, required-field checks and color canonicalization must be
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from medidasauto.domain.glossary_es import canonicalize_color
 from medidasauto.domain.models import (
     Aviso,
@@ -178,6 +180,29 @@ def _detectar_ejes_invertidos(
                 ),
             )
         )
+
+
+_CAMPO_GETTERS: dict[str, Callable[[ProductionRow], object]] = {
+    "ancho": lambda r: r.ancho_mm,
+    "alto": lambda r: r.alto_mm,
+    "salida": lambda r: r.salida_mm,
+    "color_tejido": lambda r: r.color_tejido,
+    "color_estructura": lambda r: r.color_estructura,
+    "accionamiento": lambda r: r.accionamiento,
+    "lado_mando": lambda r: r.lado_mando,
+    "subtipo": lambda r: r.subtipo,
+    "instalacion": lambda r: r.instalacion,
+}
+
+
+def campo_valor(row: ProductionRow, campo: str) -> object | None:
+    """Read a ProductionRow's value for a profile field name (e.g. "ancho" -> ancho_mm).
+
+    Used by the Excel export to know which cells to mark "FALTA" for a
+    required-but-missing field, without duplicating the field-name mapping.
+    """
+    getter = _CAMPO_GETTERS.get(campo)
+    return getter(row) if getter else None
 
 
 def _campo_presente(row_parcial: dict, campo: str) -> bool:
