@@ -11,6 +11,15 @@ konwersja jednostek, sprawdzanie zakresów i wymaganych pól robi
 deterministyczny kod Python — nie model AI. Model tylko wyciąga dane z
 tekstu.
 
+**Uwaga o języku interfejsu:** sam interfejs Streamlit (przyciski, pasek
+boczny, nawigacja, komunikaty) jest **po angielsku** — to celowe
+rozdzielenie warstwy wizualnej od silnika, żebyś Ty jako operator nie
+musiał obsługiwać całej aplikacji po hiszpańsku. Wszystko, co trafia do
+klienta lub jest logiką biznesową, zostaje po hiszpańsku bez zmian:
+prompt wysyłany do modelu, słownik pojęć, nagłówki kolumn w Excelu/CSV
+oraz treść ostrzeżeń (`avisos`) i przykładowych wiadomości klientów.
+Cały tekst UI mieszka w jednym pliku: `src/medidasauto/ui/i18n_en.py`.
+
 ## Uruchomienie lokalnie
 
 ```bash

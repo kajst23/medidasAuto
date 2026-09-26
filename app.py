@@ -7,7 +7,7 @@ import os
 import streamlit as st
 
 from medidasauto.config import get_settings
-from medidasauto.ui import i18n_es as t
+from medidasauto.ui import i18n_en as t
 from medidasauto.ui.pages import render_history_page, render_main_page, render_sidebar
 from medidasauto.ui.state import AppState
 

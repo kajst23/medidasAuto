@@ -41,7 +41,7 @@ from medidasauto.storage.history import (
     list_batches,
     save_batch,
 )
-from medidasauto.ui import i18n_es as t
+from medidasauto.ui import i18n_en as t
 from medidasauto.ui.components import (
     inject_css,
     render_audit_panel,
@@ -112,7 +112,7 @@ def render_sidebar(settings: Settings) -> CompanyProfile:
 
     perfiles_disponibles = list_profiles(PROFILES_DIR)
     if not perfiles_disponibles:
-        st.sidebar.error("No hay perfiles disponibles en profiles/.")
+        st.sidebar.error(t.SIDEBAR_SIN_PERFILES)
         st.stop()
     nombres_por_stem = {p.stem: p for p in perfiles_disponibles}
 
@@ -428,7 +428,7 @@ def render_history_page(settings: Settings, profile: CompanyProfile) -> None:
                 cols = st.columns([3, 2, 1, 1, 1, 1])
                 cols[0].write(f"**{lote.fecha[:16].replace('T', ' ')}**")
                 cols[1].write(lote.perfil_nombre)
-                cols[2].write(f"{lote.num_lineas} líneas")
+                cols[2].write(t.HISTORIAL_LINEAS_ETIQUETA.format(n=lote.num_lineas))
                 if cols[3].button(t.HISTORIAL_VER_BOTON, key=f"ver_{lote.id}"):
                     st.session_state[f"mostrar_lote_{lote.id}"] = True
                 if cols[4].button(t.HISTORIAL_DESCARGAR_BOTON, key=f"exp_{lote.id}"):
@@ -449,18 +449,18 @@ def render_history_page(settings: Settings, profile: CompanyProfile) -> None:
                     st.dataframe(
                         [
                             {
-                                "Pedido": f.id_mensaje,
-                                "Producto": f.tipo_producto.value,
-                                "Ancho (mm)": f.ancho_mm,
-                                "Alto (mm)": f.alto_mm,
-                                "Cant.": f.cantidad,
+                                t.TABLA_COLUMNAS["pedido"]: f.id_mensaje,
+                                t.TABLA_COLUMNAS["producto"]: f.tipo_producto.value,
+                                t.TABLA_COLUMNAS["ancho"]: f.ancho_mm,
+                                t.TABLA_COLUMNAS["alto"]: f.alto_mm,
+                                t.TABLA_COLUMNAS["cantidad"]: f.cantidad,
                             }
                             for f in filas
                         ],
                         use_container_width=True,
                     )
                     if mensajes:
-                        st.caption(f"{len(mensajes)} mensaje(s) original(es) guardados.")
+                        st.caption(t.HISTORIAL_MENSAJES_GUARDADOS.format(n=len(mensajes)))
 
         st.divider()
         if st.button(t.HISTORIAL_ELIMINAR_TODO_BOTON):

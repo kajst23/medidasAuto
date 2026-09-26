@@ -137,7 +137,7 @@ src/medidasauto/
                               # postprocess (deterministic normalization)
   export/                    # excel.py, csv.py
   storage/                   # SQLite history
-  ui/                        # i18n_es, state, components, pages
+  ui/                        # i18n_en, state, components, pages
 profiles/                    # company profile YAML files
 tests/                       # pytest suite + fixtures/mensajes_es.yaml
 scripts/eval_extraction.py   # real-provider accuracy evaluation
@@ -145,6 +145,21 @@ scripts/eval_extraction.py   # real-provider accuracy evaluation
 
 `src/` has no dependency on Streamlit anywhere outside `ui/`; every
 module is independently testable. UI code never contains business logic.
+
+**On-screen UI language vs. data language**: the visual layer (buttons,
+sidebar, navigation, step labels, warnings shown *as widget chrome*) is in
+English — see `ui/i18n_en.py`, the single source of every piece of UI
+copy. Everything that is data or gets handed to a Spanish-speaking client
+stays in Spanish on purpose, unchanged by the UI language: the Pydantic
+domain models and their field names, the system prompt sent to the LLM
+(`extraction/prompts.py`), the glossary (`domain/glossary_es.py`), the
+Excel/CSV column headers (driven by `profiles/*.yaml`), and generated
+content such as the model's warning text (`avisos`/`motivo`) and the
+built-in example customer messages — those are real (or realistic)
+Spanish customer messages and stay Spanish so the demo and the exported
+files stay meaningful. `ui/state.py`, `ui/components.py`, `ui/pages.py`
+never hardcode literal UI copy; the `Aviso`/export code never imports
+`ui/i18n_en.py`.
 
 ## Honesty note — what's real, what's mocked, what's untested
 

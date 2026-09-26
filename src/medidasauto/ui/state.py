@@ -13,6 +13,7 @@ import streamlit as st
 
 from medidasauto.domain.models import ProductionRow
 from medidasauto.extraction.extractor import MensajeConError
+from medidasauto.ui import i18n_en as t
 
 _PREFIX = "medidasauto__"
 
@@ -54,7 +55,7 @@ class AppState:
             AppState._RESULT_SIN_PEDIDO: [],
             AppState._RESULT_CON_ERROR: [],
             AppState._RUN_STATS: None,
-            AppState._FILTER_TIPO: "Todos",
+            AppState._FILTER_TIPO: t.PASO3_FILTRO_TIPO_TODOS,
             AppState._FILTER_SOLO_AVISOS: False,
             AppState._SELECTED_ROW_ID: None,
             AppState._PAGE: "inicio",

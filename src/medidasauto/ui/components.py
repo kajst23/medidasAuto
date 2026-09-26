@@ -17,7 +17,7 @@ from medidasauto.config import Settings
 from medidasauto.domain.models import Accionamiento, LadoMando, ProductionRow, ProductType
 from medidasauto.domain.profiles import CompanyProfile
 from medidasauto.extraction.postprocess import revalidate_row
-from medidasauto.ui import i18n_es as t
+from medidasauto.ui import i18n_en as t
 
 _CSS = """
 <style>
@@ -44,24 +44,26 @@ mark.mda-cita { background: #ffe58a; padding: 0 0.15rem; border-radius: 0.2rem; 
 </style>
 """
 
+_COL = t.TABLA_COLUMNAS  # shorthand: single source of truth for these headers is i18n_en.py
+
 _COLUMNAS_TABLA = [
-    "Pedido",
-    "Línea",
-    "Estado",
-    "Producto",
-    "Subtipo",
-    "Cant.",
-    "Ancho (mm)",
-    "Alto (mm)",
-    "Salida (mm)",
-    "Color tejido",
-    "Color estructura",
-    "Accionamiento",
-    "Lado",
-    "Instalación",
-    "Ubicación",
-    "Observaciones",
-    "Avisos",
+    _COL["pedido"],
+    _COL["linea"],
+    _COL["estado"],
+    _COL["producto"],
+    _COL["subtipo"],
+    _COL["cantidad"],
+    _COL["ancho"],
+    _COL["alto"],
+    _COL["salida"],
+    _COL["color_tejido"],
+    _COL["color_estructura"],
+    _COL["accionamiento"],
+    _COL["lado"],
+    _COL["instalacion"],
+    _COL["ubicacion"],
+    _COL["observaciones"],
+    _COL["avisos"],
 ]
 
 _ACCIONAMIENTO_OPCIONES: list[str] = ["", *get_args(Accionamiento)]
@@ -76,7 +78,7 @@ def inject_css() -> None:
 def render_hero() -> None:
     st.markdown(
         f'<div class="mda-hero"><h2 style="margin:0">{t.APP_ICON} {t.APP_TITLE}</h2>'
-        "<small>Pega mensajes de clientes, revisa y descarga la tabla de producción.</small>"
+        f"<small>{t.HERO_SUBTITLE}</small>"
         "</div>",
         unsafe_allow_html=True,
     )
@@ -115,23 +117,23 @@ def rows_to_dataframe(rows: list[ProductionRow]) -> pd.DataFrame:
     for row in rows:
         registros.append(
             {
-                "Pedido": row.id_mensaje,
-                "Línea": row.num_linea,
-                "Estado": _severidad_row(row),
-                "Producto": row.tipo_producto.value,
-                "Subtipo": row.subtipo or "",
-                "Cant.": row.cantidad,
-                "Ancho (mm)": row.ancho_mm,
-                "Alto (mm)": row.alto_mm,
-                "Salida (mm)": row.salida_mm,
-                "Color tejido": row.color_tejido or "",
-                "Color estructura": row.color_estructura or "",
-                "Accionamiento": row.accionamiento or "",
-                "Lado": row.lado_mando or "",
-                "Instalación": row.instalacion or "",
-                "Ubicación": row.ubicacion or "",
-                "Observaciones": row.observaciones or "",
-                "Avisos": "; ".join(a.mensaje for a in row.avisos),
+                _COL["pedido"]: row.id_mensaje,
+                _COL["linea"]: row.num_linea,
+                _COL["estado"]: _severidad_row(row),
+                _COL["producto"]: row.tipo_producto.value,
+                _COL["subtipo"]: row.subtipo or "",
+                _COL["cantidad"]: row.cantidad,
+                _COL["ancho"]: row.ancho_mm,
+                _COL["alto"]: row.alto_mm,
+                _COL["salida"]: row.salida_mm,
+                _COL["color_tejido"]: row.color_tejido or "",
+                _COL["color_estructura"]: row.color_estructura or "",
+                _COL["accionamiento"]: row.accionamiento or "",
+                _COL["lado"]: row.lado_mando or "",
+                _COL["instalacion"]: row.instalacion or "",
+                _COL["ubicacion"]: row.ubicacion or "",
+                _COL["observaciones"]: row.observaciones or "",
+                _COL["avisos"]: "; ".join(a.mensaje for a in row.avisos),
             }
         )
     return pd.DataFrame(registros, columns=_COLUMNAS_TABLA)
@@ -145,21 +147,23 @@ def dataframe_to_rows(
     for original, (_, edited) in zip(rows_originales, df.iterrows(), strict=True):
         actualizado = original.model_copy(
             update={
-                "tipo_producto": ProductType(edited["Producto"]),
-                "subtipo": edited["Subtipo"] or None,
-                "cantidad": int(edited["Cant."]) if pd.notna(edited["Cant."]) else 1,
-                "ancho_mm": int(edited["Ancho (mm)"]) if pd.notna(edited["Ancho (mm)"]) else None,
-                "alto_mm": int(edited["Alto (mm)"]) if pd.notna(edited["Alto (mm)"]) else None,
-                "salida_mm": int(edited["Salida (mm)"])
-                if pd.notna(edited["Salida (mm)"])
+                "tipo_producto": ProductType(edited[_COL["producto"]]),
+                "subtipo": edited[_COL["subtipo"]] or None,
+                "cantidad": int(edited[_COL["cantidad"]])
+                if pd.notna(edited[_COL["cantidad"]])
+                else 1,
+                "ancho_mm": int(edited[_COL["ancho"]]) if pd.notna(edited[_COL["ancho"]]) else None,
+                "alto_mm": int(edited[_COL["alto"]]) if pd.notna(edited[_COL["alto"]]) else None,
+                "salida_mm": int(edited[_COL["salida"]])
+                if pd.notna(edited[_COL["salida"]])
                 else None,
-                "color_tejido": edited["Color tejido"] or None,
-                "color_estructura": edited["Color estructura"] or None,
-                "accionamiento": edited["Accionamiento"] or None,
-                "lado_mando": edited["Lado"] or None,
-                "instalacion": edited["Instalación"] or None,
-                "ubicacion": edited["Ubicación"] or None,
-                "observaciones": edited["Observaciones"] or None,
+                "color_tejido": edited[_COL["color_tejido"]] or None,
+                "color_estructura": edited[_COL["color_estructura"]] or None,
+                "accionamiento": edited[_COL["accionamiento"]] or None,
+                "lado_mando": edited[_COL["lado"]] or None,
+                "instalacion": edited[_COL["instalacion"]] or None,
+                "ubicacion": edited[_COL["ubicacion"]] or None,
+                "observaciones": edited[_COL["observaciones"]] or None,
             }
         )
         resultado.append(revalidate_row(actualizado, profile))
@@ -180,15 +184,19 @@ def render_editable_table(
         key=key,
         hide_index=True,
         num_rows="fixed",
-        disabled=["Pedido", "Línea", "Estado", "Avisos"],
+        disabled=[_COL["pedido"], _COL["linea"], _COL["estado"], _COL["avisos"]],
         column_config={
-            "Producto": st.column_config.SelectboxColumn(options=_TIPO_OPCIONES, required=True),
-            "Accionamiento": st.column_config.SelectboxColumn(options=_ACCIONAMIENTO_OPCIONES),
-            "Lado": st.column_config.SelectboxColumn(options=_LADO_OPCIONES),
-            "Cant.": st.column_config.NumberColumn(min_value=1, step=1),
-            "Ancho (mm)": st.column_config.NumberColumn(min_value=0, step=10),
-            "Alto (mm)": st.column_config.NumberColumn(min_value=0, step=10),
-            "Salida (mm)": st.column_config.NumberColumn(min_value=0, step=10),
+            _COL["producto"]: st.column_config.SelectboxColumn(
+                options=_TIPO_OPCIONES, required=True
+            ),
+            _COL["accionamiento"]: st.column_config.SelectboxColumn(
+                options=_ACCIONAMIENTO_OPCIONES
+            ),
+            _COL["lado"]: st.column_config.SelectboxColumn(options=_LADO_OPCIONES),
+            _COL["cantidad"]: st.column_config.NumberColumn(min_value=1, step=1),
+            _COL["ancho"]: st.column_config.NumberColumn(min_value=0, step=10),
+            _COL["alto"]: st.column_config.NumberColumn(min_value=0, step=10),
+            _COL["salida"]: st.column_config.NumberColumn(min_value=0, step=10),
         },
     )
     return dataframe_to_rows(edited_df, rows, profile)
@@ -198,7 +206,10 @@ def render_audit_panel(rows: list[ProductionRow], mensajes_originales: dict[str,
     """Let the user pick one line and see its source quote highlighted in context."""
     if not rows:
         return
-    opciones = {f"{r.id_mensaje} · línea {r.num_linea} · {r.tipo_producto.value}": r for r in rows}
+    opciones = {
+        t.AUDIT_OPTION_LABEL.format(id=r.id_mensaje, n=r.num_linea, tipo=r.tipo_producto.value): r
+        for r in rows
+    }
     etiqueta = st.selectbox(t.PASO3_CITA_ORIGINAL_TITULO, list(opciones.keys()))
     row = opciones[etiqueta]
 
