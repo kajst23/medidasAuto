@@ -369,3 +369,63 @@ def process_line(line: OrderLine, profile: CompanyProfile) -> ProductionRow:
 def process_lines(lineas: list[OrderLine], profile: CompanyProfile) -> list[ProductionRow]:
     """Deduplicate and normalize a full list of extracted order lines."""
     return [process_line(line, profile) for line in deduplicar_lineas(lineas)]
+
+
+def revalidate_row(row: ProductionRow, profile: CompanyProfile) -> ProductionRow:
+    """Recompute a ProductionRow's warnings after a human edits it in the UI.
+
+    The editable review table works directly in millimeters, so there is no
+    unit to re-infer here — only the range/axis-swap/required-field checks
+    are re-run against the edited values, and colors are re-canonicalized.
+    Model-provenance warnings (assumed unit, corrections the LLM flagged)
+    are intentionally dropped: they described the original extraction, not
+    a value the user just reviewed and corrected themselves.
+    """
+    avisos: list[Aviso] = []
+
+    for campo, valor_mm in (
+        ("ancho", row.ancho_mm),
+        ("alto", row.alto_mm),
+        ("salida", row.salida_mm),
+    ):
+        if valor_mm is None:
+            continue
+        rango = profile.rango_mm(row.tipo_producto, campo)
+        if rango is not None and not (rango[0] <= valor_mm <= rango[1]):
+            avisos.append(
+                Aviso(
+                    nivel="error",
+                    campo=campo,
+                    mensaje=(
+                        f"Medida sospechosa en {_ETIQUETA_CAMPO_ES.get(campo, campo)}: "
+                        f"{valor_mm} mm está fuera del rango habitual "
+                        f"({rango[0]}-{rango[1]} mm)."
+                    ),
+                )
+            )
+
+    _detectar_ejes_invertidos(row.tipo_producto, row.ancho_mm, row.alto_mm, avisos)
+
+    color_tejido = canonicalize_color(row.color_tejido)
+    color_estructura = canonicalize_color(row.color_estructura)
+
+    row_parcial = {
+        "ancho_mm": row.ancho_mm,
+        "alto_mm": row.alto_mm,
+        "salida_mm": row.salida_mm,
+        "color_tejido": color_tejido,
+        "color_estructura": color_estructura,
+        "accionamiento": row.accionamiento,
+        "lado_mando": row.lado_mando,
+        "subtipo": row.subtipo,
+        "instalacion": row.instalacion,
+    }
+    _verificar_campos_requeridos(row.tipo_producto, row_parcial, profile, avisos)
+
+    return row.model_copy(
+        update={
+            "color_tejido": color_tejido,
+            "color_estructura": color_estructura,
+            "avisos": avisos,
+        }
+    )
