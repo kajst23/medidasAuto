@@ -167,6 +167,16 @@ Per this project's own ground rules, here's the unvarnished state:
   the environment this was built in** — there was no API key available.
   Run `scripts/eval_extraction.py` with a real key to validate them
   end-to-end and get real accuracy numbers before relying on them.
+  One real-key issue was found and fixed in a later pass: Gemini's
+  `response_schema` rejects the `additionalProperties` key that Pydantic
+  v2 adds automatically for `extra="forbid"` models (`400
+  INVALID_ARGUMENT: Unknown name additional_properties`).
+  `GeminiProvider` now builds the schema itself and strips that key
+  recursively before it reaches the API — see
+  `_strip_additional_properties` in `providers/gemini.py` and its tests
+  in `tests/test_gemini_schema.py`. The rest of the Gemini path (the
+  actual `generate_content` call, retries, usage accounting) is still
+  unverified against a live API in this environment.
 - **Streamlit UI**: verified with `streamlit.testing.v1.AppTest` (full
   demo-mode walkthrough: load examples → extract → review → save to
   history → view history, all green) and with an actual
