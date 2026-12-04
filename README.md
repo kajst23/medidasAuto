@@ -14,7 +14,8 @@ customer orders into Excel by hand.
 **169 of 170 checked fields right (99.4%)** across 26 hard test messages, with
 0 missed lines and 0 false warnings ([full results](docs/eval-2026-12-04.md)).
 The test messages are synthetic; it has not yet been used on a real
-workshop's inbox. The interface is in Spanish because the users are.
+workshop's inbox. The interface is in English; customer messages, the extraction
+prompt and the exported production sheets stay in Spanish.
 
 ## Why
 
