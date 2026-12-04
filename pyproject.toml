@@ -5,7 +5,7 @@ description = "MedidasAuto: extracts clean production tables from messy customer
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Proprietary" }
-authors = [{ name = "Yusef" }]
+authors = [{ name = "Kajetan Skitał" }]
 dependencies = [
     "streamlit>=1.38.0",
     "pydantic>=2.7.0",

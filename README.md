@@ -10,6 +10,12 @@ guessed.
 Built for small workshops around Seville (Spain) who currently retype
 customer orders into Excel by hand.
 
+**Status:** working prototype. On a live model (Gemini Flash-Lite) it got
+**169 of 170 checked fields right (99.4%)** across 26 hard test messages, with
+0 missed lines and 0 false warnings ([full results](docs/eval-2026-12-04.md)).
+The test messages are synthetic; it has not yet been used on a real
+workshop's inbox. The interface is in Spanish because the users are.
+
 ## Why
 
 A production department gets messages like:
@@ -40,6 +46,22 @@ print-ready Excel workbook.
    that shows the verbatim quote a value came from, and filters.
 5. **Export**: Excel (4 sheets: Producción / Avisos / Resumen / optional
    Mensajes) or CSV, and optionally save the batch to a local history.
+
+## How I built it
+
+I found the problem first and built second. The first version targeted
+Polish roller-blind sellers on Allegro, who get custom-size orders as free
+text. I emailed about 10 sellers offering to automate this; one replied with
+a sample order, then went quiet. I then rebuilt the idea for the Spanish
+market, where I live, as a cleaner, tested product.
+
+I work AI-first. I wrote the spec ([summary](docs/spec.md)): the data model,
+the rule that the LLM only extracts while Python does all the numbers,
+per-company required-field profiles, privacy masking, the 26-message test
+taxonomy and the accuracy targets. An AI coding agent (Claude Code)
+implemented it in five phases, with the test suite run after each. I
+reviewed the results, ran the app and the evaluation on a live API, and
+fixed what broke (for example, Gemini rejecting the generated JSON schema).
 
 ## Quickstart
 
@@ -79,7 +101,7 @@ make typecheck      # mypy
 make check          # all three
 ```
 
-93 tests, all passing without any API key (the LLM providers are exercised
+99 tests, all passing without any API key (the LLM providers are exercised
 through `MockProvider`, see **Honesty note** below).
 
 ## Field accuracy evaluation (needs a real API key)
@@ -180,8 +202,10 @@ Per this project's own ground rules, here's the unvarnished state:
   Gemini; forced tool-use for Anthropic), with retry/backoff and TLS
   always verified. **They have not been exercised against a live API in
   the environment this was built in** — there was no API key available.
-  Run `scripts/eval_extraction.py` with a real key to validate them
-  end-to-end and get real accuracy numbers before relying on them.
+  **Update 2026-12-04:** the Gemini path has since been run end to end
+  on a live API through `scripts/eval_extraction.py` (26 messages, 2
+  batched calls, 0 failures; see [results](docs/eval-2026-12-04.md)). The
+  Anthropic path is still unverified on a live API.
   One real-key issue was found and fixed in a later pass: Gemini's
   `response_schema` rejects the `additionalProperties` key that Pydantic
   v2 adds automatically for `extra="forbid"` models (`400
@@ -189,18 +213,17 @@ Per this project's own ground rules, here's the unvarnished state:
   `GeminiProvider` now builds the schema itself and strips that key
   recursively before it reaches the API — see
   `_strip_additional_properties` in `providers/gemini.py` and its tests
-  in `tests/test_gemini_schema.py`. The rest of the Gemini path (the
-  actual `generate_content` call, retries, usage accounting) is still
-  unverified against a live API in this environment.
+  in `tests/test_gemini_schema.py`.
 - **Streamlit UI**: verified with `streamlit.testing.v1.AppTest` (full
   demo-mode walkthrough: load examples → extract → review → save to
   history → view history, all green) and with an actual
   `streamlit run app.py` serving HTTP 200. Not manually tested in a real
   browser by a human.
-- **`scripts/eval_extraction.py`**: implemented and runs cleanly (prints
-  an honest "no API key configured" message when there isn't one); its
-  accuracy numbers against a real provider have not been produced here.
+- **`scripts/eval_extraction.py`**: run against live Gemini on
+  2026-12-04: 99.4% of checked fields correct on synthetic test messages
+  ([results](docs/eval-2026-12-04.md)). Not yet measured on real customer
+  messages.
 
 ## License
 
-Proprietary — internal tool.
+All rights reserved. Shared publicly as a portfolio project.

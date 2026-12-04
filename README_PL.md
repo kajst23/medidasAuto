@@ -1,4 +1,4 @@
-# MedidasAuto — instrukcja dla Yusefa (PL)
+# MedidasAuto — instrukcja (PL)
 
 Krótka wersja `README.md` (angielskiego) — pełne szczegóły tam.
 
