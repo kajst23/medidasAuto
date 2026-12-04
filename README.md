@@ -17,6 +17,10 @@ The test messages are synthetic; it has not yet been used on a real
 workshop's inbox. The interface is in English; customer messages, the extraction
 prompt and the exported production sheets stay in Spanish.
 
+![Review step: extracted order lines with warnings](docs/img/review.png)
+
+<sub>Review step in demo mode (rule-based extractor, no AI) on the built-in sample messages: each line keeps the customer's original quote, and every gap is flagged.</sub>
+
 ## Why
 
 A production department gets messages like:
